@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend Mentor | Mortgage repayment calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --lime: hsl(61, 70%, 52%);
+      --red: hsl(4, 69%, 50%);
+      --slate-100: hsl(202, 86%, 94%);
+      --slate-300: hsl(203, 41%, 72%);
+      --slate-500: hsl(200, 26%, 54%);
+      --slate-700: hsl(200, 24%, 40%);
+      --slate-900: hsl(202, 55%, 16%);
+      --slate-1000: hsl(202, 55%, 12%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--slate-100);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: var(--slate-900);
+    }
+
+    .container {
+      display: flex;
+      background: #fff;
+      border-radius: 24px;
+      overflow: hidden;
+      max-width: 1008px;
+      width: 90%;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+      margin: 2rem 0;
+    }
+
+    .calculator-section {
+      padding: 2.5rem;
+      width: 50%;
+    }
+
+    .results-section {
+      padding: 2.5rem;
+      width: 50%;
+      background-color: var(--slate-900);
+      color: #fff;
+      border-bottom-left-radius: 80px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    #clear-btn {
+      background: none;
+      border: none;
+      color: var(--slate-500);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    #clear-btn:hover {
+      color: var(--slate-900);
+    }
+
+    label {
+      display: block;
+      color: var(--slate-500);
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .input-group {
+      display: flex;
+      border: 1px solid var(--slate-500);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      transition: border-color 0.3s;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--lime);
+    }
+
+    .input-group input {
+      border: none;
+      padding: 0.75rem 1rem;
+      flex: 1;
+      font-size: 1.125rem;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .currency, .unit {
+      background-color: var(--slate-100);
+      padding: 0.75rem 1rem;
+      color: var(--slate-700);
+      font-weight: 700;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .input-group:focus-within .currency, .input-group:focus-within .unit {
+      background-color: var(--lime);
+      color: var(--slate-900);
+    }
+
+    .row {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .col {
+      flex: 1;
+    }
+
+    .radio-group {
+      border: 1px solid var(--slate-500);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+
+    .radio-group:has(input:checked) {
+      background-color: rgba(216, 219, 47, 0.15);
+      border-color: var(--lime);
+    }
+
+    .radio-group label {
+      color: var(--slate-900);
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    input[type="radio"] {
+      accent-color: var(--lime);
+      transform: scale(1.2);
+    }
+
+    #calculate-btn {
+      background-color: var(--lime);
+      color: var(--slate-900);
+      border: none;
+      border-radius: 2rem;
+      padding: 1rem 2.5rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      transition: opacity 0.3s;
+    }
+
+    #calculate-btn:hover {
+      opacity: 0.6;
+    }
+
+    .results-section h2 {
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .results-section p {
+      color: var(--slate-300);
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    #empty-results {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .results-card {
+      background-color: var(--slate-1000);
+      border-radius: 8px;
+      border-top: 4px solid var(--lime);
+      padding: 2rem;
+    }
+
+    .results-card p {
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    #monthly-result {
+      color: var(--lime);
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--slate-700);
+      margin: 2rem 0;
+    }
+
+    #total-result {
+      font-size: 1.5rem;
+    }
+
+    .attribution {
+      font-size: 0.6875rem;
+      text-align: center;
+      margin-top: 1rem;
+      padding-bottom: 1rem;
+    }
+
+    .attribution a {
+      color: hsl(228, 45%, 44%);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        border-radius: 0;
+        width: 100%;
+        margin: 0;
+      }
+      .calculator-section, .results-section {
+        width: 100%;
+        padding: 2rem;
+      }
+      .results-section {
+        border-bottom-left-radius: 0;
+      }
+      .row {
+        flex-direction: column;
+        gap: 0;
+      }
+      #calculate-btn {
+        width: 100%;
+      }
+      #monthly-result {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<main class="container">
+  <section class="calculator-section">
+    <div class="header">
+      <h1>Mortgage Calculator</h1>
+      <button type="button" id="clear-btn">Clear All</button>
+    </div>
+
+    <form id="mortgage-form">
+
+      <label for="amount">Mortgage Amount</label>
+      <div class="input-group">
+        <span class="currency">£</span>
+        <input type="number" id="amount" required step="0.01">
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="term">Mortgage Term</label>
+          <div class="input-group">
+            <input type="number" id="term" required>
+            <span class="unit">years</span>
+          </div>
+        </div>
+        <div class="col">
+          <label for="rate">Interest Rate</label>
+          <div class="input-group">
+            <input type="number" id="rate" required step="0.01">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <label>Mortgage Type</label>
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="mortgage-type" value="repayment" required>
+          Repayment
+        </label>
+      </div>
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="mortgage-type" value="interest-only" required>
+          Interest Only
+        </label>
+      </div>
+
+      <button type="submit" id="calculate-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path fill="#133041" d="M18.75 2.25H5.25a1.5 1.5 0 0 0-1.5 1.5v16.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V3.75a1.5 1.5 0 0 0-1.5-1.5Zm-10.5 16.5a1.125 1.125 0 1 1 0-2.25 1.125 1.125 0 0 1 0 2.25Zm0-3.75a1.125 1.125 0 1 1 0-2.25 1.125 1.125 0 0 1 0 2.25ZM12 18.75a1.125 1.125 0 1 1 0-2.25 1.125 1.125 0 0 1 0 2.25ZM12 15a1.125 1.125 0 1 1 0-2.25A1.125 1.125 0 0 1 12 15Zm3.75 3.75a1.125 1.125 0 1 1 0-2.25 1.125 1.125 0 0 1 0 2.25Zm0-3.75a1.125 1.125 0 1 1 0-2.25 1.125 1.125 0 0 1 0 2.25Zm1.5-5.25a.75.75 0 0 1-.75.75h-9a.75.75 0 0 1-.75-.75V6a.75.75 0 0 1 .75-.75h9a.75.75 0 0 1 .75.75v3.75Z"/></svg>
+        Calculate Repayments
+      </button>
+    </form>
+  </section>
+
+  <section class="results-section">
+    <div id="empty-results">
+      <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" fill="none" viewBox="0 0 192 192" style="margin-bottom: 1rem;"><path fill="#D8DB2F" d="M117.7 101.4a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm-19.6 0a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm-19.7 0a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm39.3 19.6a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm-19.6 0a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm-19.7 0a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm39.3 19.7a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm-19.6 0a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2Zm-19.7 0a8.2 8.2 0 0 0-8.2-8.2 8.2 8.2 0 1 0 8.2 8.2ZM98 32.7c-36 0-65.3 29.3-65.3 65.3s29.3 65.4 65.3 65.4 65.4-29.4 65.4-65.4S134 32.7 98 32.7Zm32.7 114.4H65.4V65.4h65.3v81.7Z"/><path stroke="#D8DB2F" stroke-width="4" d="M98 32.7c-36 0-65.3 29.3-65.3 65.3s29.3 65.4 65.3 65.4 65.4-29.4 65.4-65.4S134 32.7 98 32.7Zm32.7 114.4H65.4V65.4h65.3v81.7Z"/></svg>
+      <h2>Results shown here</h2>
+      <p>Complete the form and click “calculate repayments” to see what your monthly repayments would be.</p>
+    </div>
+
+    <div id="completed-results" style="display: none;">
+      <h2>Your results</h2>
+      <p>Your results are shown below based on the information you provided. To adjust the results, edit the form and click “calculate repayments” again.</p>
+
+      <div class="results-card">
+        <p>Your monthly repayments</p>
+        <h3 id="monthly-result">£0.00</h3>
+
+        <hr>
+
+        <p>Total you'll repay over the term</p>
+        <h4 id="total-result">£0.00</h4>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="attribution">
+  Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank">Frontend Mentor</a>.
+  Coded by <a href="#">Your Name Here</a>.
+</footer>
+
+<script>
+  function calculateRepayment(amount, termInYears, annualRate) {
+    const monthlyRate = (annualRate / 100) / 12;
+    const totalPayments = termInYears * 12;
+    const monthlyPayment = amount * (monthlyRate * Math.pow(1 + monthlyRate, totalPayments)) / (Math.pow(1 + monthlyRate, totalPayments) - 1);
+    const totalRepayment = monthlyPayment * totalPayments;
+    return { monthlyPayment, totalRepayment };
+  }
+
+  function calculateInterestOnly(amount, termInYears, annualRate) {
+    const monthlyRate = (annualRate / 100) / 12;
+    const totalPayments = termInYears * 12;
+    const monthlyPayment = amount * monthlyRate;
+    const totalRepayment = (monthlyPayment * totalPayments) + amount;
+    return { monthlyPayment, totalRepayment };
+  }
+
+  function updateUI(monthly, total) {
+    const monthlyElement = document.getElementById('monthly-result');
+    const totalElement = document.getElementById('total-result');
+    const emptyState = document.getElementById('empty-results');
+    const completedState = document.getElementById('completed-results');
+
+    const formatCurrency = (num) => {
+      return `£${num.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+
+    monthlyElement.textContent = formatCurrency(monthly);
+    totalElement.textContent = formatCurrency(total);
+
+    emptyState.style.display = 'none';
+    completedState.style.display = 'block';
+  }
+
+  document.getElementById('mortgage-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const amount = parseFloat(document.getElementById('amount').value);
+    const term = parseFloat(document.getElementById('term').value);
+    const rate = parseFloat(document.getElementById('rate').value);
+    const type = document.querySelector('input[name="mortgage-type"]:checked').value;
+
+    let results;
+
+    switch(type) {
+      case 'repayment':
+        results = calculateRepayment(amount, term, rate);
+        break;
+      case 'interest-only':
+        results = calculateInterestOnly(amount, term, rate);
+        break;
+      default:
+        return;
+    }
+
+    updateUI(results.monthlyPayment, results.totalRepayment);
+  });
+
+  document.getElementById('clear-btn').addEventListener('click', function() {
+    document.getElementById('mortgage-form').reset();
+    document.getElementById('empty-results').style.display = 'flex';
+    document.getElementById('completed-results').style.display = 'none';
+  });
+</script>
+</body>
+</html>
